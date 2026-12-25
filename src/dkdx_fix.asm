@@ -42,43 +42,17 @@ JumpNotFalling:         ; 戻り値: carry=1 ならジャンプ
     ret
 FixBank7End:
 
-; ---- 4. 開始ステージ選択（上）：到達済みか確かめてから1回だけ保存する
-SECTION "CheckpointUp", ROMX[$5598], BANK[1]
-    ld c, a
-    pop af
-    cp c
-    jr nc, CheckpointOk
-    ld c, 0
-CheckpointOk:
-    ld a, c
-    ld [hl+], a
-    swap a
-    ld [hl], a
-    nop
-    nop
-    ASSERT @ == $55A6
-; ---- 開始ステージ選択（下）：途中で電源が切れても番号が増えない順で保存する
-SECTION "CheckpointDown", ROMX[$5680], BANK[1]
-    jp StoreDown
-; ---- 5. 壊れた開始番号（25以上）は最初のステージとして扱う
-SECTION "CheckpointLoad", ROMX[$4D52], BANK[1]
-    call ClampCheckpoint
-    nop
+; ---- 4・5. 開始ステージ選択と、壊れた開始番号の直しは kairyou.asm の MoveSel・GetSel に入っている
 
-SECTION "FixBank1", ROMX[$7BB0], BANK[1]
-StoreDown:
-    inc hl
-    swap a
-    ld [hl-], a
-    swap a
+; ---- 6. 新品のセーブ：初期化のとき記録の検算の値も 0 にする（しないと次の起動でセーブが消える）
+SECTION "WipeSite", ROM0[$1FAA]
+    call WipeRecord
+SECTION "FixBank0", ROM0[$3FE8]
+WipeRecord:                     ; a = 0, hl = 消す場所, bc = 長さ
+    call $1057
+    ld hl, $BE2A                ; 検算の値
+    ld [hl+], a
     ld [hl], a
-    ret
-ClampCheckpoint:
-    or b
-    cp 25
-    jr c, .ok
-    xor a
-.ok
-    ld e, a
-    ld d, 0
-    ret
+    ld hl, $A4C0                ; 改良機能の記録
+    ld c, 7
+    jp $1060

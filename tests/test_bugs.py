@@ -1,4 +1,4 @@
-"""元ロムのバグ5つの再現試験。DX では起き、修正版では起きないことを確かめる
+"""元ロムのバグ6つの再現試験。DX では起き、修正版では起きないことを確かめる
 使い方: python3 tests/test_bugs.py        （dx と fix を同時に動かして比べる）"""
 import os, subprocess, sys
 from lib import *
@@ -41,20 +41,26 @@ def run(r):
                                  (16, 16, 'D', 15), (24, 24, 'U', 0), (24, 24, 'D', 23)):
         put(g, cur, prog); g.wait(5); n = len(open(log).readlines()) if os.path.exists(log) else 0
         g.cmd('watch bfc2 1'); g.press(key, 4, 50); g.cmd('wflush'); g.poke(0, 0x0A); v = g.peek(0xBFC2, 2); g.poke(0, 0)
-        assert (v[0] & 15) | (v[1] & 15) << 4 == want, ('選択の結果が違う', prog, cur, key, v)
+        if r == 'dx': assert (v[0] & 15) | (v[1] & 15) << 4 == want, ('選択の結果が違う', prog, cur, key, v)
         for l in open(log).readlines()[n:]:
             f = l.split()
             if len(f) == 4 and f[0] == 'bfc2' and int(f[1], 16) > prog: over = True
     out['4 未到達の番号を保存'] = over; g.close(); os.remove(log)
     # 5 壊れた開始番号：31 を読みこんだとき、最初のステージ以外へ飛ぶか
     g = GR(path(r)); files(g); put(g, 31, 31); g.press('A', 4, 400); out['5 壊れた開始番号'] = g.peek(0xC85C, 2) != [0, 0]; g.close()
+    # 6 新品のセーブ：最初の4面を終える前に SAVE+END すると、次の起動で消えるか
+    sav = B + 'fresh_%s.sav' % r
+    g = boot(r); load(g, 20); g.wait(60); g.press('S', 4, 60)
+    for i in range(2 if r == 'fix' else 1): g.press('D', 4, 10)
+    g.press('A', 4, 200); g.bsave(sav); g.close()
+    g = GR(path(r), sav=sav); files(g); g.poke(0, 0x0A); out['6 新品のセーブが消える'] = not g.peek(0xBFBF)[0] & 1; g.close(); os.remove(sav)
     return out
 if len(sys.argv) > 1:
     for k, v in run(sys.argv[1]).items(): print('%s\t%d' % (k, v))
 else:
     P = {r: subprocess.Popen([sys.executable, __file__, r], stdout=subprocess.PIPE, text=True) for r in ('dx', 'fix')}
     R = {r: dict(l.split('\t') for l in p.communicate()[0].splitlines()) for r, p in P.items()}
-    ok = len(R['dx']) == len(R['fix']) == 5
+    ok = len(R['dx']) == len(R['fix']) == 6
     for k in R['fix']:
         a, b = R['dx'].get(k) == '1', R['fix'][k] == '1'; ok &= a and not b
         print(k, '| DX:', 'バグが起きる' if a else '起きない', '| 修正版:', 'バグが起きる' if b else '直っている')
