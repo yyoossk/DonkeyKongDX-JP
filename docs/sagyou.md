@@ -24,5 +24,7 @@
 |---|---|---|
 | `tests/test_bugs.py` | 直したバグ6つ（DX で起き、修正版で起きない） | 約2分 |
 | `tests/test_kairyou.py 2` | 残り人数・早送り・全面のやり直し | 約10分 |
+| `tests/test_score.py fix` | 得点の表示と上限 | 約1分 |
+| `tests/fuzz.py fix 種 分数` | でたらめな操作でフリーズ・暴走・セーブの変化を探す。「始まらない」は試験側の呼び出し失敗 | 指定した分数 |
 | `tests/test_select.py 2` | 全101面を選んで始める | 約10分 |
 | `tests/test_stages.py fix 2` | 全101面の暴走チェック | 10分以上 |

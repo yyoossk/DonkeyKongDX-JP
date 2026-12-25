@@ -56,3 +56,32 @@ WipeRecord:                     ; a = 0, hl = 消す場所, bc = 長さ
     ld hl, $A4C0                ; 改良機能の記録
     ld c, 7
     jp $1060
+
+; ---- 7. 得点：4,276,800点以上で表示がこわれる／6,553,500点をこえると 0 に戻る
+SECTION "Digit10000", ROM0[$202E]
+    jr nc, $2037                ; 元は引いた結果の最上位ビットで判定（42768 以上で誤る）
+    nop
+    nop
+SECTION "ScoreSite", ROM0[$0E29]
+    call AddScore
+    jp $0E3A
+SECTION "ScoreSite99", ROMX[$614A], BANK[7]
+    ld a, 1
+    jp AddScore
+SECTION "FixScore", ROM0[$3FB0]
+AddScore:                       ; a = 足す点（100点単位）。戻り値 hl = 得点（最大 65535 = 6,553,500点）
+    ld hl, $DA41
+    add [hl]
+    ld [hl+], a
+    ld a, [hl]
+    adc 0
+    ld [hl-], a
+    jr nc, .ok
+    ld a, $FF
+    ld [hl+], a
+    ld [hl-], a
+.ok
+    ld a, [hl+]
+    ld h, [hl]
+    ld l, a
+    ret
