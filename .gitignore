@@ -1,0 +1,11 @@
+# ROM・セーブ・パッチ済みROMは入れない
+roms/*
+!roms/README.md
+*.gb
+*.gbc
+*.sav
+*.ips
+build/
+sameboy-harness/bin/
+sameboy-harness/deps/
+__pycache__/
