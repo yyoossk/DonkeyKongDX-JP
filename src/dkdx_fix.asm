@@ -85,3 +85,74 @@ AddScore:                       ; a = 足す点（100点単位）。戻り値 hl
     ld h, [hl]
     ld l, a
     ret
+
+; ---- 8. 画面の上に出るとクリアになる（7-12・8-16）
+; マリオの当たり判定は Y を8ビットのまま使うので、画面の上に出ると地形の表の 30・31 行目を読む。
+; そこ（D76D〜）は地形ではなく集計画面などの作業場所で、残った値が「出口」と同じだとクリアになる。何もない所として扱う
+; ---- 9. 5-5 のトゲ抜け：トゲの下の壁（コンベアのすぐ下）の上をしゃがんで通れるので、その壁の当たり判定もトゲにする
+SECTION "ProbeEnd", ROMX[$41AA], BANK[8]
+    call ProbeFilter            ; 元は ld a,[$DD18]
+SECTION "HammerProbe", ROMX[$4998], BANK[8]
+    call HammerCell             ; 元は ld a,[de] / bit 5,a
+SECTION "FixBank8", ROMX[$7E4D], BANK[8]
+ProbeFilter:
+    ld hl, $C117                ; 当たった物の記録（7バイト×8。+4,+5 = 地形の番地）
+    ld b, 8
+.next
+    push hl
+    ld de, 4
+    add hl, de
+    ld e, [hl]
+    inc hl
+    ld d, [hl]
+    pop hl
+    call OutOfMap
+    ld de, 7
+    jr c, .in
+    ld c, e
+    xor a
+.clear
+    ld [hl+], a
+    dec c
+    jr nz, .clear
+    jr .step
+.in
+    add hl, de
+.step
+    dec b
+    jr nz, .next
+    ld a, [$C829]
+    cp 48                       ; 5-5
+    jr nz, .done
+    ld hl, $C86D + 10 * 128 + 12 * 4
+    ld a, [hl+]
+    cp $A2                      ; トゲの地形が出ているときだけ
+    jr nz, .done
+    ld a, [hl]
+    dec a
+    jr nz, .done
+    ld hl, $C86D + 12 * 128 + 12 * 4
+    ld a, $A2
+    ld [hl+], a
+    ld [hl], 1
+    ld l, LOW($C86D + 12 * 128 + 13 * 4)
+    ld [hl+], a
+    ld [hl], 1
+.done
+    ld a, [$DD18]
+    ret
+OutOfMap:                       ; de が 30 行目以降なら キャリーなし
+    ld a, e
+    sub LOW($C86D + 30 * 128)
+    ld a, d
+    sbc HIGH($C86D + 30 * 128)
+    ret
+HammerCell:                     ; 地形の外なら Z（何もない）
+    call OutOfMap
+    jr nc, .none
+    ld a, [de]
+    bit 5, a
+    ret
+.none
+    xor a
+    ret

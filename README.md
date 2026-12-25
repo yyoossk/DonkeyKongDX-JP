@@ -7,8 +7,8 @@ ROM・パッチ済みROM・パッチ（.ips）は、このリポジトリには�
 
 | 当てるROM | 当てる前の CRC32 | 当てた後の CRC32 |
 |---|---|---|
-| 初期版 | EDAB3378 | 76F26EAC |
-| 後期版 | F777A5D8 | 76F26EAC |
+| 初期版 | EDAB3378 | 20347CAC |
+| 後期版 | F777A5D8 | 20347CAC |
 
 ## 改良機能
 | 機能 | 操作 |
@@ -26,6 +26,7 @@ ROM・パッチ済みROM・パッチ（.ips）は、このリポジトリには�
 ## 試験
 - `python3 tests/test_bugs.py`：直したバグ6つを、DX と修正版で比べる（約1分）
 - `python3 tests/test_score.py fix`：得点の表示と上限（約1分）
+- `python3 tests/test_oob.py fix`：画面外クリアと 5-5 のトゲ抜け（約3分）
 - `python3 tests/fuzz.py fix 1 10`：でたらめな操作を続けて、フリーズ・暴走・セーブの変化を探す（最後の数字は分）
 - `python3 tests/test_kairyou.py 2`：残り人数・早送り・全面のやり直し（約10分）
 - `python3 tests/test_select.py 2`：全101面を選んで始める（約10分）
