@@ -19,13 +19,14 @@ ROM・パッチ済みROM・パッチ（.ips）は、このリポジトリには�
 | 演出の早送り | デモ・ミス・クリアの演出中に B を押し続ける（約3倍。エンディングは対象外） |
 
 ## 組み立て方（Linux x86_64）
-1. `./setup.sh`（最初に1回。SameBoy ハーネスと rgbds 0.9.4 を用意する。gcc・make・git・python3 が必要）
+1. `./setup.sh`（最初に1回。SameBoy ハーネスと rgbds 0.9.4、解析の道具を用意する。gcc・make・git・python3 が必要）
 2. `roms/README.md` のとおりに ROM を3つ置く
 3. `./build.sh` → `build/fix.gbc` と `build/ドンキーコングDX 改良版.ips` ができる
 
 ## 試験
 - `python3 tests/test_bugs.py`：直したバグ6つを、DX と修正版で比べる（約1分）
 - `python3 tests/test_kairyou.py 2`：残り人数・早送り・全面のやり直し（約10分）
+- `python3 tests/test_select.py 2`：全101面を選んで始める（約10分）
 - `python3 tests/test_stages.py fix 2`：全101面を呼び出して操作し、暴走を探す（10分以上）
 
 ## フォルダ
@@ -36,6 +37,7 @@ ROM・パッチ済みROM・パッチ（.ips）は、このリポジトリには�
 | `tools/` | パッチ作成・ROMの確認・逆アセンブル |
 | `tests/` | 試験 |
 | `sameboy-harness/` | 画面なしで動かすための環境（ソース） |
+| `docs/sagyou.md` | 作業の再開のしかた・道具と試験の一覧 |
 | `docs/kaiseki.md` | 解析のメモ（メモリの場所・原因・直していないバグ） |
 
 ## 元になったもの

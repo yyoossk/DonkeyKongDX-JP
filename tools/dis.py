@@ -1,5 +1,5 @@
 # 逆アセンブル: python3 tools/dis.py ROM バンク:開始:終わり ...  例: roms/v1.gb 7:4403:44e4
-# 先に: git clone https://github.com/mattcurrie/mgbdis build/mgbdis
+# 逆アセンブラ（build/mgbdis）は setup.sh が取ってくる
 import sys;sys.path.insert(0,__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(__file__))),'build','mgbdis'))
 import instruction_set as I
 R=open(sys.argv[1],'rb').read()
